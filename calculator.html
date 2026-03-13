@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Estética Corporal Masculina</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0d0d0d;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      color: #00e5ff;
+      margin-bottom: 0.25rem;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #252545;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #00e5ff;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #252545;
+      padding-bottom: 0.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: #aaa;
+    }
+
+    input[type="number"],
+    select {
+      background: #0d0d1a;
+      border: 1px solid #333360;
+      border-radius: 6px;
+      color: #e0e0e0;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.95rem;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #00e5ff;
+    }
+
+    button#calcBtn {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 2rem;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: opacity 0.2s;
+    }
+
+    button#calcBtn:hover { opacity: 0.88; }
+
+    #results { display: none; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .metric-card {
+      background: #111128;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      border-left: 4px solid #00e5ff;
+    }
+
+    .metric-card.warn { border-left-color: #ffd166; }
+    .metric-card.good { border-left-color: #06d6a0; }
+    .metric-card.info { border-left-color: #a855f7; }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .metric-sub {
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-top: 0.2rem;
+    }
+
+    .macro-bar-wrap {
+      margin-top: 1rem;
+    }
+
+    .macro-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .macro-name {
+      width: 100px;
+      font-size: 0.85rem;
+      color: #ccc;
+    }
+
+    .macro-bar-bg {
+      flex: 1;
+      background: #252545;
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .macro-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    .bar-protein { background: #06d6a0; }
+    .bar-fat     { background: #ffd166; }
+    .bar-carbs   { background: #00b4d8; }
+
+    .macro-val {
+      width: 120px;
+      text-align: right;
+      font-size: 0.85rem;
+      color: #e0e0e0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .tag-blue  { background: #0077b620; color: #00e5ff; border: 1px solid #00e5ff40; }
+    .tag-green { background: #06d6a020; color: #06d6a0; border: 1px solid #06d6a040; }
+    .tag-yellow{ background: #ffd16620; color: #ffd166; border: 1px solid #ffd16640; }
+    .tag-red   { background: #ef476f20; color: #ef476f; border: 1px solid #ef476f40; }
+
+    .error-box {
+      background: #2a0f0f;
+      border: 1px solid #ef476f;
+      border-radius: 8px;
+      padding: 1rem;
+      color: #ef476f;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.3rem; }
+      .macro-name { width: 70px; }
+      .macro-val { width: 90px; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>⚡ Calculadora de Estética Corporal Masculina</h1>
+<p class="subtitle">Biomecánica · Nutrición Deportiva · Alto Rendimiento</p>
+
+<!-- ─── INPUTS ─────────────────────────────────── -->
+<div class="card">
+  <h2>📋 Datos Básicos</h2>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="age">Edad (años)</label>
+      <input type="number" id="age" min="16" max="80" placeholder="25" />
+    </div>
+    <div class="form-group">
+      <label for="height">Altura (cm)</label>
+      <input type="number" id="height" min="140" max="220" placeholder="175" />
+    </div>
+    <div class="form-group">
+      <label for="weight">Peso actual (kg)</label>
+      <input type="number" id="weight" min="40" max="200" step="0.1" placeholder="80" />
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>📐 Antropometría</h2>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="neck">Perímetro de Cuello (cm)</label>
+      <input type="number" id="neck" min="20" max="60" step="0.1" placeholder="38" />
+    </div>
+    <div class="form-group">
+      <label for="waistNavel">Cintura en ombligo (cm)</label>
+      <input type="number" id="waistNavel" min="50" max="150" step="0.1" placeholder="85" />
+    </div>
+    <div class="form-group">
+      <label for="waistNarrow">Cintura punto más estrecho (cm)</label>
+      <input type="number" id="waistNarrow" min="50" max="150" step="0.1" placeholder="80" />
+    </div>
+    <div class="form-group">
+      <label for="hip">Cadera (cm)</label>
+      <input type="number" id="hip" min="60" max="160" step="0.1" placeholder="98" />
+    </div>
+    <div class="form-group">
+      <label for="wrist">Muñeca (cm)</label>
+      <input type="number" id="wrist" min="10" max="25" step="0.1" placeholder="17" />
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🏋️ Actividad &amp; Objetivo</h2>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="activity">Nivel de Actividad Física</label>
+      <select id="activity">
+        <option value="1.2">Sedentario (sin ejercicio)</option>
+        <option value="1.375">Ligero (1-3 días/semana)</option>
+        <option value="1.55" selected>Moderado (3-5 días/semana)</option>
+        <option value="1.725">Muy Activo (6-7 días/semana)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="goal">Objetivo Estético</label>
+      <select id="goal">
+        <option value="bulk">Volumen (Ganancia Muscular)</option>
+        <option value="cut">Definición (Pérdida de Grasa)</option>
+        <option value="recomp">Recomposición Corporal</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="experience">Historial de Entrenamiento</label>
+      <select id="experience">
+        <option value="beginner">Principiante (&lt;1 año)</option>
+        <option value="intermediate" selected>Intermedio (1–3 años)</option>
+        <option value="advanced">Avanzado (&gt;3 años)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<button id="calcBtn" onclick="calculate()">🔬 CALCULAR MI PLAN</button>
+
+<!-- ─── OUTPUTS ────────────────────────────────── -->
+<div id="results">
+
+  <div id="errorBox" class="error-box" style="display:none;"></div>
+
+  <!-- A) Diagnóstico -->
+  <div class="card">
+    <h2>🔬 A) Diagnóstico Cuantitativo</h2>
+    <div class="results-grid" id="diagnosticGrid"></div>
+  </div>
+
+  <!-- B) Nutrición -->
+  <div class="card">
+    <h2>🍽️ B) Plan de Optimización Nutricional</h2>
+    <div class="results-grid" id="nutritionGrid"></div>
+    <div class="macro-bar-wrap" id="macroBars"></div>
+  </div>
+
+  <!-- C) KPIs -->
+  <div class="card">
+    <h2>📈 C) KPIs Estéticos &amp; Proyecciones</h2>
+    <div class="results-grid" id="kpiGrid"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── UTILITY ─────────────────────────────────────────────────────────────────
+function round(v, d = 1) { return Math.round(v * 10 ** d) / 10 ** d; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ─── BODY FAT — U.S. Navy Formula (male) ─────────────────────────────────────
+// waist = circumference at navel (cm), neck (cm), hip not used for males in standard formula
+function navyBodyFatMale(height_cm, neck_cm, waist_cm) {
+  // log10-based formula
+  const bf =
+    86.01 * Math.log10(waist_cm - neck_cm) -
+    70.041 * Math.log10(height_cm) +
+    36.76;
+  return clamp(bf, 3, 50);
+}
+
+// ─── BMR ─────────────────────────────────────────────────────────────────────
+// Katch-McArdle: BMR = 370 (base kcal/day) + 21.6 × LBM(kg)
+// More accurate than Harris-Benedict when lean mass is known.
+function bmrKatchMcArdle(lbm_kg) {
+  return 370 + 21.6 * lbm_kg;
+}
+
+// Harris-Benedict Revised (Mifflin-St Jeor) — fallback
+function bmrHarrisBenedict(weight_kg, height_cm, age) {
+  return 10 * weight_kg + 6.25 * height_cm - 5 * age + 5;
+}
+
+// ─── FFMI ─────────────────────────────────────────────────────────────────────
+// FFMI = LBM(kg) / height(m)² ; Normalised FFMI adds 6.1*(1.8 - height_m)
+function calcFFMI(lbm_kg, height_m) {
+  const ffmi = lbm_kg / (height_m * height_m);
+  const normFFMI = ffmi + 6.1 * (1.8 - height_m);
+  return { ffmi: round(ffmi, 1), normFFMI: round(normFFMI, 1) };
+}
+
+// ─── SKELETAL MUSCLE MASS estimate ───────────────────────────────────────────
+// Janssen et al. (2000) proxy: SMM ≈ LBM × 0.475
+// This is a population-level approximation; individual values may vary ±10%.
+function estimateSMM(lbm_kg) { return lbm_kg * 0.475; }
+
+// ─── FFMI RATING ─────────────────────────────────────────────────────────────
+function ffmiRating(ffmi) {
+  if (ffmi < 17)  return { label: 'Por debajo del promedio', cls: 'tag-red' };
+  if (ffmi < 20)  return { label: 'Promedio', cls: 'tag-yellow' };
+  if (ffmi < 22)  return { label: 'Por encima del promedio', cls: 'tag-green' };
+  if (ffmi < 24)  return { label: 'Excelente', cls: 'tag-blue' };
+  if (ffmi < 26)  return { label: 'Elite Natural', cls: 'tag-green' };
+  return           { label: '⚠ Supera límite natural estimado', cls: 'tag-red' };
+}
+
+// ─── BF% RATING ──────────────────────────────────────────────────────────────
+function bfRating(bf) {
+  if (bf < 6)   return { label: 'Competición (extremo)', cls: 'tag-red' };
+  if (bf < 11)  return { label: 'Atlético / Six-Pack visible', cls: 'tag-green' };
+  if (bf < 17)  return { label: 'Fitness', cls: 'tag-blue' };
+  if (bf < 25)  return { label: 'Promedio', cls: 'tag-yellow' };
+  return         { label: 'Exceso de grasa', cls: 'tag-red' };
+}
+
+// ─── MACRO CALCULATION ───────────────────────────────────────────────────────
+function calcMacros(calories, lbm_kg, goal) {
+  // Protein: 2.0-2.6 g/kg LBM
+  const proteinPerKg = goal === 'bulk' ? 2.2 : goal === 'cut' ? 2.5 : 2.2;
+  const protein_g = round(lbm_kg * proteinPerKg, 0);
+  const protein_cal = protein_g * 4;
+
+  // Fat: 20-30% of calories
+  const fatPct = goal === 'cut' ? 0.25 : 0.22;
+  const fat_g  = round((calories * fatPct) / 9, 0);
+  const fat_cal = fat_g * 9;
+
+  // Carbs: remainder
+  const carbs_cal = calories - protein_cal - fat_cal;
+  const carbs_g   = round(Math.max(carbs_cal, 0) / 4, 0);
+
+  return { protein_g, fat_g, carbs_g };
+}
+
+// ─── MAIN CALCULATE ──────────────────────────────────────────────────────────
+function calculate() {
+  const age         = parseFloat(document.getElementById('age').value);
+  const height_cm   = parseFloat(document.getElementById('height').value);
+  const weight_kg   = parseFloat(document.getElementById('weight').value);
+  const neck_cm     = parseFloat(document.getElementById('neck').value);
+  const waistNavel  = parseFloat(document.getElementById('waistNavel').value);
+  const waistNarrow = parseFloat(document.getElementById('waistNarrow').value);
+  const hip_cm      = parseFloat(document.getElementById('hip').value);
+  const wrist_cm    = parseFloat(document.getElementById('wrist').value);
+  const activityFactor = parseFloat(document.getElementById('activity').value);
+  const goal        = document.getElementById('goal').value;
+  const experience  = document.getElementById('experience').value;
+
+  // ── Validation
+  const errBox = document.getElementById('errorBox');
+  const missing = [];
+  if (isNaN(age))         missing.push('Edad');
+  if (isNaN(height_cm))   missing.push('Altura');
+  if (isNaN(weight_kg))   missing.push('Peso actual');
+  if (isNaN(neck_cm))     missing.push('Perímetro de Cuello');
+  if (isNaN(waistNavel))  missing.push('Cintura (ombligo)');
+  if (isNaN(waistNarrow)) missing.push('Cintura (estrecho)');
+  if (isNaN(hip_cm))      missing.push('Cadera');
+  if (isNaN(wrist_cm))    missing.push('Muñeca');
+
+  if (missing.length > 0) {
+    errBox.style.display = 'block';
+    errBox.textContent = '⚠ Completa los siguientes campos: ' + missing.join(', ');
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('diagnosticGrid').innerHTML = '';
+    document.getElementById('nutritionGrid').innerHTML = '';
+    document.getElementById('macroBars').innerHTML = '';
+    document.getElementById('kpiGrid').innerHTML = '';
+    return;
+  }
+
+  if (waistNavel <= neck_cm) {
+    errBox.style.display = 'block';
+    errBox.textContent = '⚠ La cintura (ombligo) debe ser mayor que el perímetro de cuello para la fórmula U.S. Navy.';
+    document.getElementById('results').style.display = 'block';
+    return;
+  }
+
+  errBox.style.display = 'none';
+
+  const height_m = height_cm / 100;
+
+  // ── Body Fat (U.S. Navy)
+  const bf_pct      = navyBodyFatMale(height_cm, neck_cm, waistNavel);
+  const fat_kg      = round(weight_kg * bf_pct / 100, 1);
+  const lbm_kg      = round(weight_kg - fat_kg, 1);
+
+  // ── BMR + TDEE
+  const bmr         = round(bmrKatchMcArdle(lbm_kg), 0);
+  const tdee        = round(bmr * activityFactor, 0);
+
+  // ── Caloric target
+  // Surplus/deficit percentages are calibrated by goal and experience level.
+  let surplusDeficitPct = 0;
+  if (goal === 'bulk') {
+    if (experience === 'beginner')          { surplusDeficitPct =  0.10; }
+    else if (experience === 'intermediate') { surplusDeficitPct =  0.075; }
+    else                                    { surplusDeficitPct =  0.05; }
+  } else if (goal === 'cut') {
+    // More aggressive cut for higher body fat levels
+    surplusDeficitPct = bf_pct > 20 ? -0.20 : -0.15;
+  }
+  const targetCalories = round(tdee * (1 + surplusDeficitPct), 0);
+  const calDiff        = targetCalories - tdee;
+
+  // ── FFMI
+  const { ffmi, normFFMI } = calcFFMI(lbm_kg, height_m);
+  const ffmiInfo = ffmiRating(normFFMI);
+  const bfInfo   = bfRating(bf_pct);
+
+  // ── Skeletal Muscle Mass
+  const smm_kg   = round(estimateSMM(lbm_kg), 1);
+
+  // ── Waist-to-Height ratio
+  const whr      = round(waistNarrow / height_cm, 3);
+  let whrLabel, whrCls;
+  if (whr < 0.43)       { whrLabel = 'Muy delgado'; whrCls = 'tag-yellow'; }
+  else if (whr < 0.46)  { whrLabel = 'Excelente estético'; whrCls = 'tag-green'; }
+  else if (whr < 0.53)  { whrLabel = 'Saludable'; whrCls = 'tag-blue'; }
+  else if (whr < 0.58)  { whrLabel = 'Riesgo leve'; whrCls = 'tag-yellow'; }
+  else                   { whrLabel = 'Riesgo elevado'; whrCls = 'tag-red'; }
+
+  // ── Macros
+  const { protein_g, fat_g, carbs_g } = calcMacros(targetCalories, lbm_kg, goal);
+  const totalMacrosCal = protein_g * 4 + fat_g * 9 + carbs_g * 4;
+
+  // ── KPIs
+  // Ideal waist for visible six-pack: 45-47% of height
+  const idealWaistLow  = round(height_cm * 0.45, 1);
+  const idealWaistHigh = round(height_cm * 0.47, 1);
+  const waistToLose    = round(waistNarrow - idealWaistHigh, 1);
+
+  // Weekly projection (7700 kcal ≈ energy stored in 1 kg of body fat)
+  const weeklyKg = round(calDiff * 7 / 7700, 2);
+
+  // ─── RENDER
+  document.getElementById('results').style.display = 'block';
+
+  // A) Diagnóstico
+  document.getElementById('diagnosticGrid').innerHTML = `
+    ${metricCard('Grasa Corporal (U.S. Navy)', bf_pct.toFixed(1) + ' %', bfInfo.label, bfInfo.cls, '')}
+    ${metricCard('Masa Libre de Grasa (LBM)', lbm_kg + ' kg', 'Peso total – peso graso', 'info', '')}
+    ${metricCard('FFMI Normalizado', normFFMI, ffmiInfo.label, ffmiInfo.cls, '(FFMI: ' + ffmi + ')')}
+    ${metricCard('Masa Muscular Esquelética', smm_kg + ' kg', 'Estimación Janssen et al.', 'good', '')}
+    ${metricCard('Índice Cintura-Altura', whr, whrLabel, whrCls, 'Cintura estrecha / Altura')}
+    ${metricCard('TMB (Katch-McArdle)', bmr + ' kcal', 'Tasa Metabólica Basal', 'info', 'TDEE: ' + tdee + ' kcal')}
+  `;
+
+  // B) Nutrición
+  const goalLabel  = goal === 'bulk' ? 'Volumen' : goal === 'cut' ? 'Definición' : 'Recomposición';
+  const diffLabel  = calDiff === 0 ? '' : (calDiff > 0 ? '+' + calDiff : calDiff) + ' kcal vs TDEE';
+  document.getElementById('nutritionGrid').innerHTML = `
+    ${metricCard('Calorías Objetivo', targetCalories + ' kcal', goalLabel, 'good', diffLabel)}
+    ${metricCard('Proteína', protein_g + ' g', round(protein_g * 4 * 100 / totalMacrosCal, 0) + '% · ' + round(protein_g / lbm_kg, 2) + ' g/kg LBM', 'good', '')}
+    ${metricCard('Grasas', fat_g + ' g', round(fat_g * 9 * 100 / totalMacrosCal, 0) + '% · Para optimización hormonal', 'warn', '')}
+    ${metricCard('Carbohidratos', carbs_g + ' g', round(carbs_g * 4 * 100 / totalMacrosCal, 0) + '% · Rendimiento en entrenamiento', '', '')}
+  `;
+
+  const pPct = round(protein_g * 4 * 100 / totalMacrosCal, 0);
+  const fPct = round(fat_g * 9 * 100 / totalMacrosCal, 0);
+  const cPct = 100 - pPct - fPct;
+
+  document.getElementById('macroBars').innerHTML = `
+    <div class="macro-row">
+      <span class="macro-name">🥩 Proteína</span>
+      <div class="macro-bar-bg"><div class="macro-bar-fill bar-protein" style="width:${pPct}%"></div></div>
+      <span class="macro-val">${protein_g}g · ${pPct}%</span>
+    </div>
+    <div class="macro-row">
+      <span class="macro-name">🥑 Grasas</span>
+      <div class="macro-bar-bg"><div class="macro-bar-fill bar-fat" style="width:${fPct}%"></div></div>
+      <span class="macro-val">${fat_g}g · ${fPct}%</span>
+    </div>
+    <div class="macro-row">
+      <span class="macro-name">🍚 Carbos</span>
+      <div class="macro-bar-bg"><div class="macro-bar-fill bar-carbs" style="width:${cPct}%"></div></div>
+      <span class="macro-val">${carbs_g}g · ${cPct}%</span>
+    </div>
+  `;
+
+  // C) KPIs
+  const weeklySign = weeklyKg >= 0 ? '+' : '';
+  const weeklyLabel = goal === 'bulk' ? 'Ganancia muscular estimada' : goal === 'cut' ? 'Pérdida de grasa estimada' : 'Recomposición (sin cambio de peso)';
+  const waistStatus = waistToLose <= 0
+    ? '✅ Ya cumples el criterio estético'
+    : 'Reducir ' + waistToLose + ' cm más';
+
+  document.getElementById('kpiGrid').innerHTML = `
+    ${metricCard('Cintura Ideal (Six-Pack)', idealWaistLow + '–' + idealWaistHigh + ' cm', '45–47% de la altura', 'good', waistStatus)}
+    ${metricCard('Cintura actual (estrecho)', waistNarrow + ' cm', waistToLose > 0 ? 'Faltan ' + waistToLose + ' cm' : 'Meta alcanzada 🎯', waistToLose > 0 ? 'warn' : 'good', '')}
+    ${metricCard('Proyección Semanal', weeklySign + weeklyKg + ' kg/semana', weeklyLabel, 'info', '~' + Math.abs(round(weeklyKg * 4, 1)) + ' kg/mes')}
+    ${metricCard('Tiempo estimado a meta', estimateTimeToGoal(goal, bf_pct, lbm_kg, weight_kg, weeklyKg, idealWaistHigh, waistNarrow), '', 'info', '')}
+  `;
+
+  // Scroll to results
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── HELPER: metric card HTML ─────────────────────────────────────────────────
+function metricCard(label, value, tagText, tagCls, sub) {
+  const tagHtml = tagText
+    ? `<span class="tag ${tagCls}">${tagText}</span>`
+    : '';
+  const subHtml = sub ? `<div class="metric-sub">${sub}</div>` : '';
+  const borderCls = tagCls === 'tag-green' ? 'good'
+                  : tagCls === 'tag-yellow' ? 'warn'
+                  : tagCls === 'info'       ? 'info'
+                  : '';
+  return `
+    <div class="metric-card ${borderCls}">
+      <div class="metric-label">${label}</div>
+      <div class="metric-value">${value}</div>
+      ${tagHtml}
+      ${subHtml}
+    </div>`;
+}
+
+// ─── HELPER: time to goal estimate ────────────────────────────────────────────
+function estimateTimeToGoal(goal, bf_pct, lbm_kg, weight_kg, weeklyKg, idealWaist, currentWaist) {
+  if (goal === 'recomp') return 'Proceso continuo (12–24 sem.)';
+  if (goal === 'cut') {
+    if (weeklyKg >= 0) return 'Aumenta el déficit calórico';
+    // Target BF ~10% for visible six-pack
+    const targetBF = 10;
+    const currentFat = weight_kg * bf_pct / 100;
+    const targetFat  = lbm_kg / (1 - targetBF / 100) * (targetBF / 100);
+    const fatToLose  = Math.max(0, currentFat - targetFat);
+    if (fatToLose <= 0) return 'Meta de BF ya alcanzada 🎯';
+    const weeks = round(fatToLose / Math.abs(weeklyKg), 0);
+    return `~${weeks} semanas para ~${targetBF}% BF`;
+  }
+  if (goal === 'bulk') {
+    if (weeklyKg <= 0) return 'Ajusta tu superávit';
+    // Gain ~5 kg LBM as a reference milestone
+    const targetGain = 5;
+    const weeks = round(targetGain / weeklyKg, 0);
+    return `~${weeks} semanas (+5 kg masa magra)`;
+  }
+  return '—';
+}
+</script>
+</body>
+</html>
